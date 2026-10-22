@@ -1,0 +1,46 @@
+
+.productCard {
+    border: 2px solid #c9b99f;
+    border-radius: 8px;
+    padding: 16px;
+    background-color: #fffdf8;
+}
+
+.productCard.selected {
+    border: 2px solid green;
+    background-color: #e6f4e6;
+}
+
+.productCard img {
+    display: block;
+    width: 220px;
+    height: 180px;
+    max-width: 100%;
+    object-fit: contain;
+    margin: 0 auto 12px;
+}
+
+body {
+    background-color: lightblue !important;
+}
+
+
+.layout {
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
+    align-items: start;
+}
+
+#catalog {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+}
+
+#cart {
+    border: 2px solid #c9b99f;
+    border-radius: 8px;
+    padding: 16px;
+    background-color: #fffdf8;
+}

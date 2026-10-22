@@ -1,0 +1,39 @@
+<html>
+<head>
+  <title>Wand Shop</title>
+  <link rel="stylesheet" href="style.css"> 
+</head>
+<body>
+  <header>
+    <h1>Ollivanders Wand Shop</h1>
+  </header>
+
+  <div class="toolbar">
+    <div id="category-buttons"></div>
+
+    <label>
+      Sort by
+      <select id="sort-select">
+        <option value="featured">Featured</option>
+        <option value="price-low">Price: low to high</option>
+        <option value="price-high">Price: high to low</option>
+        <option value="name">Name: A to Z</option>
+      </select>
+    </label>
+
+    <button id="add-selected" type="button" disabled>Add Selected to Cart</button>
+  </div>
+
+  <div class="layout">
+    <main id="catalog"></main>
+
+    <aside id="cart">
+      <h2>Your Cart</h2>
+      <ul id="cart-items"></ul>
+      <p id="cart-total"></p>
+    </aside>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
