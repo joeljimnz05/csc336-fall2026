@@ -1,0 +1,13 @@
+body {
+  margin: 0;
+  background: #111;
+  color: #eee;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;   /* title above canvas */
+  align-items: center;      /* center horizontally */
+}
+
+canvas {
+  display: block;
+}

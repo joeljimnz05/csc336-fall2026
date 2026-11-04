@@ -1,0 +1,19 @@
+body {
+  margin: 0;
+  background: #111;
+  color: #eee;
+  font-family: sans-serif;
+  display: flex;
+  flex-direction: column;   
+  align-items: center;      
+}
+
+canvas {
+  display: block;
+}
+
+select {
+  margin-bottom: 12px;
+  padding: 4px 8px;
+  font-size: 16px;
+}
