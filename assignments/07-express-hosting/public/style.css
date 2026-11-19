@@ -30,22 +30,22 @@ body {
 }
 
 .greatHall {
-    background-image: url("../../images/assignment3/GreatHall.gif");
+    background-image: url("assignment3/GreatHall.gif");
 }
 .entranceHall {
-    background-image: url("../../images/assignment3/EntranceHall.jpg");
+    background-image: url("assignment3/EntranceHall.jpg");
 }
 .grounds {
-    background-image: url("../../images/assignment3/Grounds.jpg");
+    background-image: url("assignment3/Grounds.jpg");
 }
 .hogsmeade {
-    background-image: url("../../images/assignment3/Hogsmeade.jpg");
+    background-image: url("assignment3/Hogsmeade.jpg");
 }
 .potionsClassroom {
-    background-image: url("../../images/assignment3/Potions.jpg");
+    background-image: url("assignment3/Potions.jpg");
 }
 .hospitalWing {
-    background-image: url("../../images/assignment3/HospitalWing.jpg");
+    background-image: url("assignment3/HospitalWing.jpg");
 }
 
 
