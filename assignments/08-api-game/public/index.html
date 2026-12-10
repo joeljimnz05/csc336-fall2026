@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card Shark</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Card Shark</h1>
+      <p class="tagline">Will the next card be higher or lower?</p>
+    </header>
+
+    <section class="stats">
+      <p>Streak: <span id="streak">0</span></p>
+      <p>Cards left: <span id="remaining">52</span></p>
+    </section>
+
+    <section id="game">
+      <img id="card-img" src="" alt="Current card">
+      <p id="card-name"></p>
+
+      <div class="buttons">
+        <button id="higher-btn">Higher</button>
+        <button id="lower-btn">Lower</button>
+      </div>
+
+      <p id="message"></p>
+    </section>
+
+    <section id="gameover" hidden>
+      <h2>Game over!</h2>
+      <p>Your streak: <strong id="final-streak">0</strong></p>
+
+      <form id="save-form">
+        <input id="name-input" type="text" placeholder="Your name" maxlength="20" required>
+        <button type="submit">Save run</button>
+      </form>
+
+      <button id="play-again-btn">Play again</button>
+    </section>
+
+    <section class="leaderboard">
+      <h2>Best Runs</h2>
+      <ol id="leaderboard"></ol>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
