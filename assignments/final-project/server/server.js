@@ -1,20 +1,72 @@
+import "dotenv/config";
 import express from "express";
+import { MongoClient, ObjectId } from "mongodb";
 
 const app = express();
-
-// public/ is where Vite puts the built React app (see client/vite.config.js).
 app.use(express.static("public"));
+app.use(express.json());
 
-// An API route for React to call with fetch("/get/food").
-app.get("/get/food", (req, res) => {
-    let foods = ["pizza", "tacos", "ramen", "pancakes", "falafel"];
-    let index = Math.floor(Math.random() * foods.length);
+const client = new MongoClient(process.env.MONGODB_URI);
+await client.connect();
+const planets = client.db("final").collection("planets");
+const battles = client.db("final").collection("battles");
 
-    let data = { name: foods[index] };
+/*everytime a user makes a get request to api/planets,
+run this function. The page asks for the planets, server 
+gets them from MongoDB, and send them back as JSON. */
+app.get("/api/planets", async (req, res) => {
+    let data = await planets.find({ world: "starwars" }).toArray();
     res.json(data);
 });
 
-// Render picks the port. On your computer, it's 3000.
+app.post("/api/attack", async(req, res) => {
+    let from = await planets.findOne({ _id: new ObjectId(req.body.from) });
+    let to = await planets.findOne({ _id: new ObjectId(req.body.to) });
+
+    if (!from || !to || from.faction === to.faction || !from.neighbors.includes(to.name)) {
+        res.status(400).json({ message: "You can't attack that Planet" });
+        return;
+    }
+
+    let message;
+    if (from.strength > to.strength) {
+        await planets.updateOne({ _id: to._id },
+            { $set: {faction: from.faction, strength: from.strength - to.strength } });
+        message = from.name + " conquered " + to.name + "!";
+    } else {
+        await planets.updateOne({ _id: to._id }, { $inc: { strength: -1 } });
+        message = to.name + " defended against " + from.name + "!";
+    }
+    await battles.insertOne({ attackerId: from._id, defenderId: to._id, message: message, date: new Date() });
+    res.json({ message });
+});
+//^^
+//$ = MongoDB operator, $set = set the value of a field, $inc = increment the value of a field.
+
+app.get("/api/totals", async (req, res) => {
+    let data = await planets.aggregate([
+        { $match: { world: "starwars" } }, // keeps only the Star Wars planets.
+        { $group: { _id: "$faction", planets: { $sum: 1 }, strength: { $sum: "$strength" } } }, //sorts them into one pile per faction.
+        { $sort: { planets: -1 } } // puts the side with the most planets first, (-1 means desc order)
+    ]).toArray();
+    res.json(data);
+});
+
+app.get("/api/battles", async (req, res) => {
+    let filter = {};
+    if (req.query.planet) {
+        let id = new ObjectId(req.query.planet);
+        filter = { $or: [{ attackerId: id }, { defenderId: id }] }; 
+    }
+    let data = await battles.find(filter).sort({ date: -1 }).limit(10).toArray();
+    res.json(data);
+});
+// ^^
+//$or finds battles where the planet was either the attacker or the defender.
+//With no planet given, it finds all battles. With a planet given, it finds only battles involving that planet.
+
+
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
-    console.log("Server running on http://localhost:" + port)});
+    console.log("Server running on http://localhost:" + port);
+});
