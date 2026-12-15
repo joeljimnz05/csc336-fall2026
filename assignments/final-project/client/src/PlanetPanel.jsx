@@ -6,6 +6,9 @@ function PlanetPanel(props) {
   let targets = props.planets.filter((p) =>
     props.planet.neighbors.includes(p.name) && p.faction !== props.planet.faction);
 
+  let allies = props.planets.filter((p) =>
+    props.planet.neighbors.includes(p.name) && p.faction === props.planet.faction);
+
   return (
     <div>
       <h2>{props.planet.name}</h2>
@@ -14,6 +17,11 @@ function PlanetPanel(props) {
       {props.planet.faction === props.turn && targets.map((target) => (
         <button key={target._id} onClick={() => props.onAttack(props.planet, target)}>
           Attack {target.name} ({target.strength})
+        </button>
+      ))}
+      {props.planet.faction === props.turn && allies.map((ally) => (
+        <button key={ally._id} onClick={() => props.onReinforce(props.planet, ally)}>
+          Reinforce {ally.name} ({ally.strength})
         </button>
       ))}
     </div>

@@ -14,6 +14,12 @@ const planets = client.db("final").collection("planets");
 const battles = client.db("final").collection("battles");
 const game = client.db("final").collection("game");
 
+async function endTurn(currentTurn) {
+    await planets.updateMany({ world: "starwars" }, { $inc: { strength: 1 } });
+    let nextTurn = currentTurn === "Rebels" ? "Empire" : "Rebels";
+    await game.updateOne({ world: "starwars" }, { $set: { turn: nextTurn } });
+}
+
 /*everytime a user makes a get request to api/planets,
 run this function. The page asks for the planets, server 
 gets them from MongoDB, and send them back as JSON. */
@@ -56,14 +62,40 @@ app.post("/api/attack", async (req, res) => {
         message = attackText + " attacked " + defendText + " and lost!";
     }
 
-    let nextTurn = current.turn === "Rebels" ? "Empire" : "Rebels";
-    await game.updateOne({ world: "starwars" }, { $set: { turn: nextTurn } });
+    await endTurn(current.turn);
 
     await battles.insertOne({ attackerId: from._id, defenderId: to._id, message: message, date: new Date() });
     res.json({ message });
 });
 //^^
 //$ = MongoDB operator, $set = set the value of a field, $inc = increment the value of a field.
+
+app.post("/api/reinforce", async (req, res) => {
+    let from = await planets.findOne({ _id: new ObjectId(req.body.from) });
+    let to = await planets.findOne({ _id: new ObjectId(req.body.to) });
+
+    if (!from || !to || from.faction !== to.faction || !from.neighbors.includes(to.name)) {
+        res.status(400).json({ message: "You can't reinforce that planet." });
+        return;
+    }
+
+    let current = await game.findOne({ world: "starwars" });
+    if (from.faction !== current.turn) {
+        res.status(400).json({ message: "It's not your turn!" });
+        return;
+    }
+
+    let amount = Math.floor(from.strength / 2);
+    if (amount < 1) {
+        res.status(400).json({ message: from.name + " is too weak to send help." });
+        return;
+    }
+
+    await planets.updateOne({ _id: from._id }, { $inc: { strength: -amount } });
+    await planets.updateOne({ _id: to._id }, { $inc: { strength: amount } });
+    await endTurn(current.turn);
+    res.json({ message: from.name + " sent " + amount + " strength to " + to.name + "." });
+});
 
 app.get("/api/totals", async (req, res) => {
     let data = await planets.aggregate([

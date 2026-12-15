@@ -67,6 +67,19 @@ function App() {
     loadTurn();
   }
 
+  async function handleReinforce(from, to) {
+    let response = await fetch("/api/reinforce", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ from: from._id, to: to._id })
+    });
+    let data = await response.json();
+    setMessage(data.message);
+    loadPlanets();
+    loadTotals();
+    loadTurn();
+  }
+
   async function handleReset() {
     let response = await fetch("/api/reset", { method: "POST" });
     let data = await response.json();
@@ -85,7 +98,8 @@ function App() {
       <button onClick={handleReset}>Reset Game</button>
       <GalaxyMap planets={planets} selectedName={selectedName} onSelect={handleSelect} />
       <p>{message}</p>
-      <PlanetPanel planet={selected} planets={planets} turn={turn} onAttack={handleAttack} />
+      <PlanetPanel planet={selected} planets={planets} turn={turn}
+        onAttack={handleAttack} onReinforce={handleReinforce} />
       <FactionTotals totals={totals} />
       <BattleLog battles={battles} />
     </div>
