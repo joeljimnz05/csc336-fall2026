@@ -6,7 +6,7 @@ function FactionTotals(props) {
         <div key={total._id}>
           <p>{total._id}: {total.planets} planets, {total.strength} strength</p>
           <div style={{ height: "16px", width: (total.planets / 8 * 100) + "%",
-            background: total._id === "Rebels" ? "orangered" : "steelblue" }}></div>
+            background: total._id === "Rebels" ? "steelblue" : "orangered" }}></div>
         </div>
       ))}
     </div>

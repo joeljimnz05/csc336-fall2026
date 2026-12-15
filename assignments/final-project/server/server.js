@@ -1,6 +1,7 @@
 import "dotenv/config";
 import express from "express";
 import { MongoClient, ObjectId } from "mongodb";
+import { startingPlanets } from "./startingPlanets.js";
 
 const app = express();
 app.use(express.static("public"));
@@ -8,8 +9,10 @@ app.use(express.json());
 
 const client = new MongoClient(process.env.MONGODB_URI);
 await client.connect();
+
 const planets = client.db("final").collection("planets");
 const battles = client.db("final").collection("battles");
+const game = client.db("final").collection("game");
 
 /*everytime a user makes a get request to api/planets,
 run this function. The page asks for the planets, server 
@@ -19,7 +22,7 @@ app.get("/api/planets", async (req, res) => {
     res.json(data);
 });
 
-app.post("/api/attack", async(req, res) => {
+app.post("/api/attack", async (req, res) => {
     let from = await planets.findOne({ _id: new ObjectId(req.body.from) });
     let to = await planets.findOne({ _id: new ObjectId(req.body.to) });
 
@@ -28,15 +31,34 @@ app.post("/api/attack", async(req, res) => {
         return;
     }
 
-    let message;
-    if (from.strength > to.strength) {
-        await planets.updateOne({ _id: to._id },
-            { $set: {faction: from.faction, strength: from.strength - to.strength } });
-        message = from.name + " conquered " + to.name + "!";
-    } else {
-        await planets.updateOne({ _id: to._id }, { $inc: { strength: -1 } });
-        message = to.name + " defended against " + from.name + "!";
+    let current = await game.findOne({ world: "starwars" });
+    if (from.faction !== current.turn) {
+        res.status(400).json({ message: "It's not your turn!" });
+        return;
     }
+
+    let attackRoll = Math.floor(Math.random() * 6) + 1;
+    let defendRoll = Math.floor(Math.random() * 6) + 1;
+    let attackTotal = from.strength + attackRoll;
+    let defendTotal = to.strength + defendRoll;
+    let attackText = from.name + " (" + from.strength + " + roll of " + attackRoll + " = " + attackTotal + ")";
+    let defendText = to.name + " (" + to.strength + " + roll of " + defendRoll + " = " + defendTotal + ")";
+
+    let message;
+    if (attackTotal > defendTotal) {
+        await planets.updateOne({ _id: to._id },
+            { $set: { faction: from.faction, strength: attackTotal - defendTotal } });
+        message = attackText + " attacked " + defendText + " and won!";
+    } else {
+        if (to.strength > 1) {
+            await planets.updateOne({ _id: to._id }, { $inc: { strength: -1 } });
+        }
+        message = attackText + " attacked " + defendText + " and lost!";
+    }
+
+    let nextTurn = current.turn === "Rebels" ? "Empire" : "Rebels";
+    await game.updateOne({ world: "starwars" }, { $set: { turn: nextTurn } });
+
     await battles.insertOne({ attackerId: from._id, defenderId: to._id, message: message, date: new Date() });
     res.json({ message });
 });
@@ -56,15 +78,27 @@ app.get("/api/battles", async (req, res) => {
     let filter = {};
     if (req.query.planet) {
         let id = new ObjectId(req.query.planet);
-        filter = { $or: [{ attackerId: id }, { defenderId: id }] }; 
+        filter = { $or: [{ attackerId: id }, { defenderId: id }] };
     }
     let data = await battles.find(filter).sort({ date: -1 }).limit(10).toArray();
     res.json(data);
 });
 // ^^
 //$or finds battles where the planet was either the attacker or the defender.
-//With no planet given, it finds all battles. With a planet given, it finds only battles involving that planet.
+//With no planet given, it finds the 10 newest battles. With a planet given, it finds only battles involving that planet.
 
+app.get("/api/game", async (req, res) => {
+    let data = await game.findOne({ world: "starwars" });
+    res.json(data);
+});
+
+app.post("/api/reset", async (req, res) => {
+    await planets.deleteMany({ world: "starwars" });
+    await planets.insertMany(startingPlanets);
+    await battles.deleteMany({});
+    await game.updateOne({ world: "starwars" }, { $set: { turn: "Rebels" } }, { upsert: true });
+    res.json({ message: "New game! Rebels go first." });
+});
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {

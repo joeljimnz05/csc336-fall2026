@@ -1,5 +1,8 @@
+//Planet is a component that draws a planet on the map.
+//It take in props from the parent component (GalaxyMap.jsx),
+// and uses them to determine how to draw the planet.
 function Planet(props) {
-  let color = props.planet.faction === "Rebels" ? "orangered" : "steelblue";
+  let color = props.planet.faction === "Rebels" ? "steelblue" : "orangered";
 
   return (
     <g onClick={() => props.onSelect(props.planet)} style={{ cursor: "pointer" }}>
@@ -12,7 +15,3 @@ function Planet(props) {
 }
 
 export default Planet;
-
-//Planet is a component that draws a planet on the map.
-//It take in props from the parent component (GalaxyMap.jsx),
-// and uses them to determine how to draw the planet.
